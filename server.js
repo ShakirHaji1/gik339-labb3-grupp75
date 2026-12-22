@@ -68,9 +68,41 @@ app.get('/tasks', (req, res) => {
  *
  * Skriv din kod här nedanför: ** */
 
+// POST /tasks – skapar en ny task
+app.post('/tasks', (req, res) => {
+    // Plockar ut title och dueDate från datan som skickades in
+    const { title, dueDate } = req.body;
+    // Saknas title svarar vi med 422 (ogiltig data) och avbryter med return
+    if (!title) {
+        return res.status(422).json({ error: 'title saknas' });
+    }
+    // Bygger den nya tasken. id skapas med nextId(), done är false från början
+    const task = {
+        id: nextId(),
+        title: title,
+        dueDate: dueDate,
+        done: false
+    };
+    // Sparar tasken i arrayen
+    tasks.push(task);
+    // Svarar med 201 (skapad) och den nya tasken
+    res.status(201).json(task);
+});
+
 /* ** Uppgift 4:
  * Skapa en GET-endpoint för att hämta *en* task.
  * Id för önskad task ska tas emot som en url-parameter.
  * Servern ska svara med den task som hittas, eller med en lämplig felkod om ingen task med det id:t finns.
  *
  * Skriv din kod här nedanför: ** */
+// GET /tasks/:id – hämtar en task. :id är en url-parameter, t.ex. /tasks/002
+app.get('/tasks/:id', (req, res) => {
+    // Letar i arrayen efter den task vars id matchar id:t i url:en
+    const task = tasks.find((t) => t.id === req.params.id);
+    // Hittas ingen task svarar vi med 404 (hittades inte)
+    if (!task) {
+        return res.status(404).json({ error: 'Uppgiften hittades inte' });
+    }
+    // Annars svarar vi med 200 och tasken
+    res.status(200).json(task);
+});
